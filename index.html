@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MedSync | OT Scheduler</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0f1c;--bg2:#0d1526;--bg3:#111d35;
+  --cyan:#00d4ff;--purple:#7b2ff7;--green:#00ff88;--red:#ff4466;--amber:#ffb800;
+  --glass:rgba(255,255,255,0.05);--glass-border:rgba(0,212,255,0.2);
+  --text:#e2e8f0;--muted:#64748b;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;overflow-x:hidden}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:var(--cyan);border-radius:2px}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:1rem 3rem;display:flex;justify-content:space-between;align-items:center;background:rgba(10,15,28,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--glass-border)}
+.nav-logo{font-family:'Orbitron',sans-serif;font-size:1.1rem;font-weight:700;color:var(--cyan);letter-spacing:2px}
+.nav-logo span{color:#fff}
+.nav-links{display:flex;gap:2rem}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:.85rem;font-weight:500;letter-spacing:1px;text-transform:uppercase;transition:.2s}
+.nav-links a:hover{color:var(--cyan)}
+
+/* HERO */
+#hero{height:100vh;position:relative;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+canvas#stars{position:absolute;inset:0;z-index:0}
+.hero-content{position:relative;z-index:1;max-width:800px;padding:2rem}
+.hero-badge{display:inline-block;border:1px solid var(--cyan);color:var(--cyan);padding:.4rem 1.2rem;border-radius:2rem;font-size:.75rem;letter-spacing:2px;text-transform:uppercase;margin-bottom:2rem;animation:float 4s ease-in-out infinite}
+.hero-title{font-family:'Orbitron',sans-serif;font-size:clamp(2.5rem,6vw,5rem);font-weight:900;line-height:1.1;margin-bottom:1.5rem;background:linear-gradient(135deg,#fff 30%,var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-sub{color:var(--muted);font-size:1.1rem;margin-bottom:3rem;line-height:1.6}
+.hero-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+.btn-primary{background:linear-gradient(135deg,var(--cyan),var(--purple));color:#fff;border:none;padding:.9rem 2.5rem;border-radius:.5rem;font-weight:700;font-size:.95rem;cursor:pointer;transition:.3s;letter-spacing:1px}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 0 40px rgba(0,212,255,.4)}
+.btn-secondary{background:transparent;color:var(--cyan);border:1px solid var(--cyan);padding:.9rem 2.5rem;border-radius:.5rem;font-weight:600;font-size:.95rem;cursor:pointer;transition:.3s}
+.btn-secondary:hover{background:rgba(0,212,255,.1)}
+.floating-pods{position:absolute;inset:0;z-index:0;pointer-events:none}
+.pod{position:absolute;width:60px;height:60px;border:1px solid rgba(0,212,255,.3);border-radius:50%;background:rgba(0,212,255,.05);animation:float calc(3s + var(--d)) ease-in-out infinite;animation-delay:var(--delay)}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-20px) rotate(5deg)}}
+
+/* GLASS CARD */
+.glass{background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-border);border-radius:1rem;box-shadow:0 8px 32px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08)}
+
+/* SECTION */
+section{padding:6rem 3rem}
+.section-label{font-family:'Orbitron',sans-serif;font-size:.7rem;letter-spacing:3px;color:var(--cyan);text-transform:uppercase;margin-bottom:.75rem}
+.section-title{font-family:'Orbitron',sans-serif;font-size:clamp(1.5rem,3vw,2.5rem);font-weight:700;margin-bottom:1rem}
+.section-sub{color:var(--muted);max-width:600px;line-height:1.7}
+
+/* METRICS */
+.metrics-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;margin:3rem 0}
+.metric-card{padding:2rem;text-align:center;transition:.3s;cursor:default}
+.metric-card:hover{transform:translateY(-4px);border-color:rgba(0,212,255,.5);box-shadow:0 0 40px rgba(0,212,255,.1)}
+.metric-icon{font-size:1.5rem;margin-bottom:1rem}
+.metric-val{font-family:'Orbitron',sans-serif;font-size:2.5rem;font-weight:900;color:var(--cyan);text-shadow:0 0 30px rgba(0,212,255,.5)}
+.metric-label{color:var(--muted);font-size:.8rem;letter-spacing:1px;text-transform:uppercase;margin-top:.5rem}
+
+/* DASHBOARD LAYOUT */
+.dashboard-grid{display:flex;flex-direction:column;gap:2rem;margin-top:2rem}
+
+/* OT GRID */
+.ot-grid-wrap{overflow-x:auto}
+.ot-table{width:100%;border-collapse:collapse;min-width:700px}
+.ot-table th,.ot-table td{padding:.6rem .4rem;text-align:center;font-size:.7rem;border:1px solid rgba(255,255,255,.05)}
+.ot-table th{background:rgba(0,212,255,.08);color:var(--cyan);font-family:'Orbitron',sans-serif;font-size:.6rem;letter-spacing:1px}
+.ot-room-hdr{text-align:left!important;font-weight:700;color:var(--text);background:rgba(0,0,0,.3)!important;width:70px;white-space:nowrap}
+.slot{height:48px;background:rgba(255,255,255,.03);transition:.2s}
+.slot.occupied{border-radius:4px;font-size:.6rem;padding:2px;vertical-align:top}
+
+/* VISUALIZER */
+.viz-panel{display:flex;flex-direction:column;height:100%}
+.viz-log{flex:1;background:rgba(0,0,0,.5);border-radius:.75rem;padding:1rem;font-family:'Courier New',monospace;font-size:.72rem;overflow-y:auto;max-height:400px;border:1px solid rgba(0,212,255,.15)}
+.log-entry{margin-bottom:.4rem;line-height:1.6;opacity:0;transform:translateY(6px);animation:logIn .3s forwards;word-wrap:break-word;white-space:pre-wrap}
+@keyframes logIn{to{opacity:1;transform:translateY(0)}}
+.log-success{color:var(--green)}.log-error{color:var(--red)}.log-warn{color:var(--amber)}.log-info{color:#60a5fa}
+
+/* CONTROLS */
+.controls-bar{display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;margin-top:2rem;padding:1.5rem;border-radius:1rem}
+.speed-wrap{display:flex;align-items:center;gap:.75rem;flex:1}
+.speed-wrap label{font-size:.8rem;color:var(--muted);white-space:nowrap}
+input[type=range]{flex:1;accent-color:var(--cyan)}
+.btn-run{background:linear-gradient(135deg,var(--cyan),var(--purple));color:#fff;border:none;padding:.75rem 2rem;border-radius:.5rem;font-weight:700;cursor:pointer;font-size:.9rem;letter-spacing:1px;transition:.3s}
+.btn-run:hover{transform:translateY(-2px);box-shadow:0 0 30px rgba(0,212,255,.4)}
+.btn-run:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-reset{background:transparent;color:var(--red);border:1px solid var(--red);padding:.75rem 1.5rem;border-radius:.5rem;font-weight:600;cursor:pointer;transition:.3s}
+.btn-reset:hover{background:rgba(255,68,102,.1)}
+
+/* FORM */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem;margin-top:3rem}
+.form-group{margin-bottom:1.25rem}
+.form-group label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:.5rem;letter-spacing:.5px}
+.form-group input,.form-group select{width:100%;padding:.75rem 1rem;background:rgba(255,255,255,.05);border:1px solid var(--glass-border);border-radius:.5rem;color:var(--text);font-size:.9rem;outline:none;transition:.2s}
+.form-group input:focus,.form-group select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,212,255,.1)}
+.form-group select option{background:#1a2540}
+.queue-list{max-height:320px;overflow-y:auto}
+.queue-item{padding:.875rem 1rem;margin-bottom:.6rem;border-radius:.625rem;border-left:3px solid;display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.04)}
+.priority-badge{font-size:.65rem;padding:3px 10px;border-radius:2rem;font-weight:700}
+
+/* DOCTORS */
+.doc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1.25rem;margin-top:2rem}
+.doc-card{padding:1.5rem;text-align:center;transition:.3s}
+.doc-card:hover{transform:translateY(-4px);border-color:rgba(0,212,255,.4)}
+.doc-avatar{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--purple));display:flex;align-items:center;justify-content:center;font-size:1.25rem;margin:0 auto 1rem}
+.doc-name{font-weight:600;margin-bottom:.4rem}
+.doc-spec{font-size:.75rem;padding:.2rem .75rem;border-radius:1rem;font-weight:600;display:inline-block;margin-bottom:.75rem}
+.spec-cardio{background:rgba(0,212,255,.15);color:var(--cyan)}
+.spec-neuro{background:rgba(123,47,247,.2);color:#a78bfa}
+.spec-ortho{background:rgba(255,184,0,.15);color:var(--amber)}
+.spec-general{background:rgba(0,255,136,.1);color:var(--green)}
+.doc-time{font-size:.7rem;color:var(--muted)}
+.room-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:2rem}
+.room-card{padding:2rem;text-align:center;transition:.3s}
+.room-card:hover{transform:translateY(-4px)}
+.room-icon{font-size:2rem;margin-bottom:1rem}
+.room-name{font-family:'Orbitron',sans-serif;font-size:1rem;font-weight:700;color:var(--cyan)}
+.room-status{font-size:.75rem;margin-top:.5rem;color:var(--green)}
+
+/* CHIPS */
+.chips{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1rem}
+.chip{padding:.5rem 1.25rem;border-radius:2rem;font-size:.78rem;font-weight:600;cursor:pointer;transition:.2s;border:1px solid rgba(0,212,255,.2);color:var(--muted);background:transparent}
+.chip.active{background:rgba(0,212,255,.1);color:var(--cyan);border-color:var(--cyan)}
+
+/* GALLERY */
+.gallery-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:3rem}
+.gallery-card{border-radius:1rem;overflow:hidden;position:relative;cursor:pointer;transition:.4s}
+.gallery-card:first-child{grid-column:1/-1}
+.gallery-card:hover{transform:translateY(-6px);box-shadow:0 20px 60px rgba(0,212,255,.2)}
+.gallery-card img{width:100%;height:340px;object-fit:cover;display:block;transition:.4s}
+.gallery-card:first-child img{height:440px}
+.gallery-card:hover img{transform:scale(1.04)}
+.gallery-cap{position:absolute;bottom:0;left:0;right:0;padding:1.5rem;background:linear-gradient(0,rgba(10,15,28,.95),transparent);color:#fff}
+.gallery-cap h3{font-size:1rem;font-weight:700;margin:.4rem 0 .25rem}
+.gallery-cap p{font-size:.75rem;color:var(--muted)}
+.gallery-tag{font-size:.65rem;font-weight:700;padding:.2rem .75rem;border-radius:1rem;background:var(--cyan);color:#000;letter-spacing:.5px}
+
+/* FOOTER */
+footer{padding:3rem;text-align:center;border-top:1px solid rgba(255,255,255,.06);color:var(--muted);font-size:.85rem}
+footer span{color:var(--cyan)}
+
+/* ANIMATIONS */
+.fade-in{opacity:0;transform:translateY(30px);transition:.8s ease}
+.fade-in.visible{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Med<span>Sync</span></div>
+  <div class="nav-links">
+    <a href="#dashboard">Dashboard</a>
+    <a href="#surgeries">Surgeries</a>
+    <a href="#resources">Resources</a>
+    <a href="#gallery">Gallery</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="stars"></canvas>
+  <div class="floating-pods">
+    <div class="pod" style="left:8%;top:20%;--d:2s;--delay:0s"></div>
+    <div class="pod" style="left:88%;top:15%;--d:3s;--delay:1s;width:40px;height:40px"></div>
+    <div class="pod" style="left:15%;top:70%;--d:2.5s;--delay:.5s;width:80px;height:80px"></div>
+    <div class="pod" style="left:80%;top:65%;--d:4s;--delay:1.5s;width:50px;height:50px"></div>
+    <div class="pod" style="left:50%;top:10%;--d:3.5s;--delay:.8s;width:35px;height:35px"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-badge">⚕ Backtracking Algorithm • CSP Solver</div>
+    <h1 class="hero-title">Smart OT<br>Scheduling</h1>
+    <p class="hero-sub">AI-powered hospital operation theater scheduling using deterministic backtracking constraint satisfaction. Zero conflicts, zero downtime.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="document.getElementById('dashboard').scrollIntoView({behavior:'smooth'});setTimeout(runScheduler,800)">▶ Run Scheduler</button>
+      <button class="btn-secondary" onclick="document.getElementById('dashboard').scrollIntoView({behavior:'smooth'})">View Dashboard</button>
+    </div>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<section id="dashboard" style="background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%)">
+  <div class="fade-in">
+    <div class="section-label">Live Operations</div>
+    <h2 class="section-title">OT Command Center</h2>
+    <p class="section-sub">Real-time scheduling metrics powered by a backtracking constraint solver operating across 3 OT rooms and 5 specialist surgeons.</p>
+  </div>
+
+  <div class="metrics-grid fade-in">
+    <div class="metric-card glass">
+      <div class="metric-icon">🏥</div>
+      <div class="metric-val" id="metric-total">8</div>
+      <div class="metric-label">Total Surgeries</div>
+    </div>
+    <div class="metric-card glass">
+      <div class="metric-icon">🚪</div>
+      <div class="metric-val" id="metric-rooms">3</div>
+      <div class="metric-label">Rooms Used</div>
+    </div>
+    <div class="metric-card glass">
+      <div class="metric-icon">⚡</div>
+      <div class="metric-val" id="metric-conflicts" style="color:var(--red);text-shadow:0 0 30px rgba(255,68,102,.5)">9</div>
+      <div class="metric-label">Conflicts Resolved</div>
+    </div>
+    <div class="metric-card glass">
+      <div class="metric-icon">↩</div>
+      <div class="metric-val" id="metric-backtracks" style="color:var(--amber);text-shadow:0 0 30px rgba(255,184,0,.5)">7</div>
+      <div class="metric-label">Backtracks</div>
+    </div>
+  </div>
+
+  <div class="dashboard-grid fade-in">
+    <div class="glass" style="padding:1.5rem">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+        <div style="font-family:'Orbitron',sans-serif;font-size:.85rem;color:var(--cyan);letter-spacing:1px">OT SCHEDULE GRID — 08:00 to 20:00</div>
+      </div>
+      <div class="ot-grid-wrap">
+        <table class="ot-table">
+          <thead><tr id="timetable-header"><th class="ot-room-hdr">Room</th></tr></thead>
+          <tbody id="timetable-body"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="viz-panel glass" style="padding:1.5rem">
+      <div style="font-family:'Orbitron',sans-serif;font-size:.8rem;color:var(--cyan);letter-spacing:1px;margin-bottom:1rem">BACKTRACK VISUALIZER</div>
+      <div class="viz-log" id="visualizer-log">
+        <div class="log-entry log-info">System online. Awaiting scheduler...</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls-bar glass fade-in">
+    <button class="btn-run" id="run-scheduler">▶ Run Scheduler</button>
+    <button class="btn-reset" onclick="resetGrid()">↺ Reset</button>
+    <div class="speed-wrap">
+      <label>Speed: Slow</label>
+      <input type="range" id="speed-slider" min="50" max="1000" value="400">
+      <label>Fast</label>
+    </div>
+    <div class="chips">
+      <div class="chip active" data-constraint="no-double">No Double-Booking</div>
+      <div class="chip active" data-constraint="spec-match">Specialty Match</div>
+      <div class="chip active" data-constraint="gap">15-min Gap</div>
+      <div class="chip active" data-constraint="emergency-prio">Emergency Priority</div>
+    </div>
+  </div>
+</section>
+
+<!-- SURGERIES -->
+<section id="surgeries">
+  <div class="fade-in">
+    <div class="section-label">Queue Management</div>
+    <h2 class="section-title">Surgery Queue</h2>
+    <p class="section-sub">Add surgeries to the scheduling queue. Emergency cases are automatically prioritized.</p>
+  </div>
+  <div class="form-grid fade-in">
+    <div class="glass" style="padding:2rem">
+      <div style="font-family:'Orbitron',sans-serif;font-size:.85rem;color:var(--cyan);letter-spacing:1px;margin-bottom:1.5rem">NEW SURGERY REQUEST</div>
+      <form id="surgery-form">
+        <div class="form-group">
+          <label>Surgery Name</label>
+          <input type="text" id="surg-name" placeholder="e.g. Coronary Bypass" required>
+        </div>
+        <div class="form-group">
+          <label>Required Specialty</label>
+          <select id="surg-specialty">
+            <option value="Cardio">Cardio</option>
+            <option value="Neuro">Neuro</option>
+            <option value="Ortho">Ortho</option>
+            <option value="General">General</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Duration: <span id="duration-val">60</span> min</label>
+          <input type="range" id="surg-duration" min="30" max="180" step="30" value="60">
+        </div>
+        <div class="form-group">
+          <label>Priority</label>
+          <select id="surg-priority">
+            <option value="Elective">Elective</option>
+            <option value="Emergency">Emergency</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-run" style="width:100%">+ Add to Queue</button>
+      </form>
+    </div>
+    <div class="glass" style="padding:2rem">
+      <div style="font-family:'Orbitron',sans-serif;font-size:.85rem;color:var(--cyan);letter-spacing:1px;margin-bottom:1.5rem">PENDING QUEUE</div>
+      <div class="queue-list" id="surgery-list-panel"></div>
+    </div>
+  </div>
+</section>
+
+<!-- RESOURCES -->
+<section id="resources" style="background:linear-gradient(180deg,var(--bg2) 0%,var(--bg) 100%)">
+  <div class="fade-in">
+    <div class="section-label">Hospital Assets</div>
+    <h2 class="section-title">Doctors & OT Rooms</h2>
+    <p class="section-sub">5 specialist surgeons across 3 operation theaters available 09:00 – 17:00.</p>
+  </div>
+  <div class="doc-grid fade-in" id="doctor-list"></div>
+  <div class="room-grid fade-in" id="room-list" style="margin-top:3rem"></div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="fade-in">
+    <div class="section-label">Orbital Concept Art</div>
+    <h2 class="section-title">Zero-Gravity OT</h2>
+    <p class="section-sub">AI-generated concept art visualizing the MedSync orbital surgical station.</p>
+  </div>
+  <div class="gallery-grid fade-in">
+    <div class="gallery-card">
+      <img src="surgical_pod_interior.png" alt="Pod Alpha Interior">
+      <div class="gallery-cap">
+        <span class="gallery-tag">🔴 LIVE — Pod Alpha</span>
+        <h3>Open Heart Bypass — 03:47 AM Orbital</h3>
+        <p>Interior of Pod Alpha mid-surgery. Robotic arms, floating vitals, Earth visible through the dome.</p>
+      </div>
+    </div>
+    <div class="gallery-card">
+      <img src="orbital_ot_mission_control.png" alt="Mission Control">
+      <div class="gallery-cap">
+        <span class="gallery-tag">🛰 Mission Control</span>
+        <h3>Orbital Surgical Sync — 6 Pods Active</h3>
+        <p>Full constellation view — Alpha through Zeta, teal constraint lines and scheduling dashboard.</p>
+      </div>
+    </div>
+    <div class="gallery-card">
+      <img src="zero_gravity_ot_1777911873234.png" alt="Zero Gravity OT">
+      <div class="gallery-cap">
+        <span class="gallery-tag">🌌 Concept Art</span>
+        <h3>Zero-Gravity OT Network — Original Vision</h3>
+        <p>Transparent dome pods connected by amber neural pathways above Earth's atmosphere.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p style="font-family:'Orbitron',sans-serif;font-size:1rem;font-weight:700;margin-bottom:.5rem">Med<span>Sync</span></p>
+  <p>Hospital OT Scheduler · Backtracking Algorithm · Built for academic excellence</p>
+</footer>
+
+<script src="app.js"></script>
+<script>
+// Stars canvas
+const canvas = document.getElementById('stars');
+const ctx = canvas.getContext('2d');
+let stars = [];
+function resizeCanvas(){canvas.width=window.innerWidth;canvas.height=window.innerHeight;stars=[];for(let i=0;i<180;i++)stars.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*1.5,o:Math.random()});}
+function drawStars(){ctx.clearRect(0,0,canvas.width,canvas.height);stars.forEach(s=>{ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle=`rgba(0,212,255,${s.o*0.6})`;ctx.fill();s.o+=.005*(Math.random()>.5?1:-1);if(s.o<0.1)s.o=0.1;if(s.o>1)s.o=1;});requestAnimationFrame(drawStars);}
+window.addEventListener('resize',resizeCanvas);resizeCanvas();drawStars();
+
+// Scroll animations
+const obs = new IntersectionObserver((entries)=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');}),{threshold:.1});
+document.querySelectorAll('.fade-in').forEach(el=>obs.observe(el));
+
+// Reset grid
+function resetGrid(){
+  document.querySelectorAll('.slot').forEach(s=>{s.classList.remove('occupied');s.innerHTML='';s.style.backgroundColor='';s.style.borderLeft='';});
+  document.getElementById('visualizer-log').innerHTML='<div class="log-entry log-info">Grid reset. Ready to run scheduler.</div>';
+  if(typeof state!=='undefined'){state.metrics={total:8,roomsUsed:0,conflicts:0,backtracks:0};updateMetrics();}
+}
+</script>
+</body>
+</html>
